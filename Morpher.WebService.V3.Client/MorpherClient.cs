@@ -16,6 +16,7 @@
             Russian = new Russian.Client(NewClient);
             Ukrainian = new Ukrainian.Client(NewClient);
             Qazaq = new Qazaq.Client(NewClient);
+            Polish = new Polish.Client(NewClient);
         }
 
         MyWebClient NewClient() => new MyWebClient(_token, _url, _webClient);
@@ -25,6 +26,8 @@
         public Ukrainian.Client Ukrainian { get; }
 
         public Qazaq.Client Qazaq { get;  }
+
+        public Polish.Client Polish { get; }
 
         public int QueriesLeftForToday(Guid? guid = null)
         {

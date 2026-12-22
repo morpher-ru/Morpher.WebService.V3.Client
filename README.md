@@ -6,6 +6,14 @@
 
 Чтобы начать пользоваться веб-сервисом, установите Nuget-пакет [Morpher.WebService.V3.Client](https://www.nuget.org/packages/Morpher.WebService.V3.Client/).
 
+## Склонение на польском языке
+
+```csharp
+var morpherClient = new MorpherClient();
+var result = morpherClient.Polish.Parse("Maria Skłodowska");
+Console.WriteLine(result.Genitive);
+```
+
 ## Примеры вызова веб-сервиса
 
 Примеры находятся в файле Morpher.WebService.V3.Client.Samples/[Program.cs](https://github.com/morpher-ru/Morpher.WebService.V3.Client/blob/master/Morpher.WebService.V3.Client.Samples/Program.cs).

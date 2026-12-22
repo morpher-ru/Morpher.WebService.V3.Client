@@ -5,13 +5,14 @@
     <PackageId>Morpher.WebService.V3.Client</PackageId>
     <RootNamespace>Morpher.WebService.V3</RootNamespace>
     <Authors>Morpher.ru</Authors>
-    <Title>Russian and Ukrainian declension web service client.</Title>
+    <Title>Russian, Ukrainian and Polish declension web service client.</Title>
+    <Description>Client for the morpher.ru web service: declension of words, names and phrases in Russian, Ukrainian, Polish and Qazaq.</Description>
     <Copyright>Copyright 2017-2023 morpher.ru</Copyright>
-    <PackageTags>declension pluralization russian ukrainian grammar morphology</PackageTags>
+    <PackageTags>declension pluralization russian ukrainian polish grammar morphology</PackageTags>
     <VersionSuffix>$(VersionSuffix)</VersionSuffix>
     <RepositoryUrl>https://github.com/morpher-ru/Morpher.WebService.V3.Client</RepositoryUrl>
     <PackageProjectUrl>https://morpher.ru/ws3</PackageProjectUrl>
-    <PackageReleaseNotes>UnknownResponseException.</PackageReleaseNotes>
+    <PackageReleaseNotes>Polish declension: MorpherClient.Polish.Parse.</PackageReleaseNotes>
 
     <!-- These are set in appveyor.yml -->
     <PackageVersion>1.0.0</PackageVersion>

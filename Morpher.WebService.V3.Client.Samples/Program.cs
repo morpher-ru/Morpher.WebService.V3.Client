@@ -23,11 +23,13 @@ namespace Morpher.WebService.V3.Client.Samples
 
             Russian.Client russian = morpherClient.Russian;
             Ukrainian.Client ukrainian = morpherClient.Ukrainian;
+            Polish.Client polish = morpherClient.Polish;
 
             try
             {
                 RussianDemo(russian);
                 UkrainianDemo(ukrainian);
+                PolishDemo(polish);
 
                 WriteLine("Остаток запросов на сегодня: " + morpherClient.QueriesLeftForToday());
                 WriteLine();
@@ -52,6 +54,7 @@ namespace Morpher.WebService.V3.Client.Samples
             // - ArgumentEmptyException
             // - Russian.ArgumentNotRussianException
             // - Russian.NumeralsDeclensionNotSupportedException
+            // - Polish.ArgumentNotPolishException
             // - InvalidFlagsException
             // AccessDeniedException имеет подтипы:
             // - DailyLimitExceededException
@@ -186,6 +189,31 @@ namespace Morpher.WebService.V3.Client.Samples
             WriteLine("Винительный падеж: {0}", spellDateResult.Accusative);
             WriteLine("Творительный падеж: {0}", spellDateResult.Instrumental);
             WriteLine("Предложный падеж: {0}", spellDateResult.Prepositional);
+            WriteLine();
+        }
+
+        static void PolishDemo(Polish.Client polish)
+        {
+            WriteLine("Склонение ФИО на польском языке:");
+            // Флаги необязательны: они подсказывают пол человека.
+            Polish.DeclensionResult result = polish.Parse("Maria Skłodowska", Polish.DeclensionFlags.Feminine);
+            WriteLine("  Именительный падеж: {0}", result.Nominative);
+            WriteLine("   Родительный падеж: {0}", result.Genitive);
+            WriteLine("     Дательный падеж: {0}", result.Dative);
+            WriteLine("   Винительный падеж: {0}", result.Accusative);
+            WriteLine("  Творительный падеж: {0}", result.Instrumental);
+            WriteLine("      Местный падеж: {0}", result.Locative);
+            WriteLine("    Звательный падеж: {0}", result.Vocative);
+            WriteLine("Род: {0}", result.Gender?.ToString() ?? premium);
+            // Множественное число есть не у всех фраз.
+            if (result.Plural != null)
+            {
+                WriteLine("Именительный падеж множественного: {0}", result.Plural.Nominative);
+                WriteLine(" Родительный падеж множественного: {0}", result.Plural.Genitive);
+            }
+            // Имя и фамилия заполняются, только если фраза обозначает человека.
+            WriteLine("Имя: {0}", result.GivenName);
+            WriteLine("Фамилия: {0}", result.Surname);
             WriteLine();
         }
 
