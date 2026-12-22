@@ -215,6 +215,13 @@ namespace Morpher.WebService.V3.Client.Samples
             WriteLine("Имя: {0}", result.GivenName);
             WriteLine("Фамилия: {0}", result.Surname);
             WriteLine();
+
+            WriteLine("Сумма прописью на польском:");
+            Polish.NumberSpellingResult spelling = polish.Spell(number, "książka");
+            WriteLine("{0} ({1}) {2}", number,
+                spelling.NumberDeclension.Genitive,
+                spelling.UnitDeclension.Genitive);
+            WriteLine();
         }
 
         static void UkrainianDemo(Ukrainian.Client ukrainian)

@@ -2,7 +2,9 @@
 {
     using System;
     using System.Collections.Specialized;
+    using System.Globalization;
     using System.Net;
+    using System.Threading;
     using Moq;
     using NUnit.Framework;
     using V3.Polish;
@@ -40,6 +42,28 @@
     ""N"": ""instrumental"",
     ""Ms"": ""locative"",
     ""W"": ""vocative""
+}";
+
+        const string SpellResponse = @"
+{
+    ""n"": {
+        ""M"": ""number nominative"",
+        ""D"": ""number genitive"",
+        ""C"": ""number dative"",
+        ""B"": ""number accusative"",
+        ""N"": ""number instrumental"",
+        ""Ms"": ""number locative"",
+        ""W"": ""number vocative""
+    },
+    ""unit"": {
+        ""M"": ""unit nominative"",
+        ""D"": ""unit genitive"",
+        ""C"": ""unit dative"",
+        ""B"": ""unit accusative"",
+        ""N"": ""unit instrumental"",
+        ""Ms"": ""unit locative"",
+        ""W"": ""unit vocative""
+    }
 }";
 
         static Mock<IWebClient> WebClientReturning(string response, NameValueCollection @params = null)
@@ -174,6 +198,102 @@
             Assert.Throws<ArgumentEmptyException>(() => morpherClient.Polish.Parse(lemma));
 
             webClient.Verify(client => client.DownloadString(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void Spell_FullResponse()
+        {
+            var morpherClient = MockClientHelpers.NewMorpherClientInject(WebClientReturning(SpellResponse).Object);
+
+            NumberSpellingResult result = morpherClient.Polish.Spell(5, "książka");
+
+            AssertForms("number", result.NumberDeclension);
+            AssertForms("unit", result.UnitDeclension);
+        }
+
+        static void AssertForms(string prefix, DeclensionForms forms)
+        {
+            Assert.IsNotNull(forms);
+            Assert.AreEqual(prefix + " nominative", forms.Nominative);
+            Assert.AreEqual(prefix + " genitive", forms.Genitive);
+            Assert.AreEqual(prefix + " dative", forms.Dative);
+            Assert.AreEqual(prefix + " accusative", forms.Accusative);
+            Assert.AreEqual(prefix + " instrumental", forms.Instrumental);
+            Assert.AreEqual(prefix + " locative", forms.Locative);
+            Assert.AreEqual(prefix + " vocative", forms.Vocative);
+        }
+
+        [Test]
+        public void Spell_RequestPathAndUrlEncoding()
+        {
+            var @params = new NameValueCollection();
+            var webClient = WebClientReturning(SpellResponse, @params);
+            var morpherClient = MockClientHelpers.NewMorpherClientInject(webClient.Object);
+
+            morpherClient.Polish.Spell(5, "książka & co");
+
+            webClient.Verify(client => client.DownloadString("http://ws3.morpher.ru/polish/spell"), Times.Once());
+            Assert.AreEqual("5", @params.Get("n"));
+            Assert.AreEqual("ksi%C4%85%C5%BCka%20%26%20co", @params.Get("unit"));
+            Assert.AreEqual("json", @params.Get("format"));
+        }
+
+        [Test]
+        public void Spell_SendsNumberWithDecimalPointUnderCommaCulture()
+        {
+            var @params = new NameValueCollection();
+            var morpherClient = MockClientHelpers.NewMorpherClientInject(
+                WebClientReturning(SpellResponse, @params).Object);
+            CultureInfo previous = Thread.CurrentThread.CurrentCulture;
+
+            try
+            {
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("pl-PL");
+                Assert.AreEqual(",", CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator);
+
+                morpherClient.Polish.Spell(-1234.5m, "książka");
+            }
+            finally
+            {
+                Thread.CurrentThread.CurrentCulture = previous;
+            }
+
+            Assert.AreEqual("-1234.5", @params.Get("n"));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Spell_BlankUnit(string unit)
+        {
+            var webClient = new Mock<IWebClient>();
+            var morpherClient = MockClientHelpers.NewMorpherClientInject(webClient.Object);
+
+            var exception = Assert.Throws<ArgumentEmptyException>(() => morpherClient.Polish.Spell(5, unit));
+
+            Assert.AreEqual("unit", exception.ParameterName);
+            webClient.Verify(client => client.DownloadString(It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void Spell_NotPolish()
+        {
+            MorpherClient morpherClient = MockClientHelpers.ExceptionClient("{}", (HttpStatusCode)496);
+
+            var exception = Assert.Throws<ArgumentNotPolishException>(() => morpherClient.Polish.Spell(5, "тест"));
+
+            Assert.AreEqual("unit", exception.ParameterName);
+        }
+
+        [Test]
+        public void Spell_OtherClientError()
+        {
+            MorpherClient morpherClient = MockClientHelpers.ExceptionClient("error body", (HttpStatusCode)400);
+
+            var exception = Assert.Catch<Exception>(() => morpherClient.Polish.Spell(5, "unit"));
+
+            Assert.AreEqual("UnknownResponseException", exception.GetType().Name);
+            StringAssert.Contains("400", exception.Message);
         }
     }
 }

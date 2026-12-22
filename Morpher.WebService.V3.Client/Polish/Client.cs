@@ -1,6 +1,7 @@
 ﻿namespace Morpher.WebService.V3.Polish
 {
     using System;
+    using System.Globalization;
 
     public class Client
     {
@@ -44,6 +45,29 @@
                     }
 
                     throw;
+                }
+            }
+        }
+
+        public NumberSpellingResult Spell(decimal n, string unit)
+        {
+            if (string.IsNullOrWhiteSpace(unit))
+            {
+                throw new ArgumentEmptyException(nameof(unit));
+            }
+
+            using (var client = _newClient())
+            {
+                client.AddParam("n", n.ToString(CultureInfo.InvariantCulture));
+                client.AddParam("unit", unit);
+
+                try
+                {
+                    return client.GetObject<NumberSpellingResult>("/polish/spell");
+                }
+                catch (UnknownResponseException e) when (e.Status == 496)
+                {
+                    throw new ArgumentNotPolishException(nameof(unit));
                 }
             }
         }

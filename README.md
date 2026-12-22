@@ -14,6 +14,15 @@ var result = morpherClient.Polish.Parse("Maria Skłodowska");
 Console.WriteLine(result.Genitive);
 ```
 
+## Числа прописью на польском языке
+
+```csharp
+var morpherClient = new MorpherClient();
+var result = morpherClient.Polish.Spell(5, "książka");
+Console.WriteLine(result.NumberDeclension.Genitive); // pięciu
+Console.WriteLine(result.UnitDeclension.Genitive);   // książek
+```
+
 ## Примеры вызова веб-сервиса
 
 Примеры находятся в файле Morpher.WebService.V3.Client.Samples/[Program.cs](https://github.com/morpher-ru/Morpher.WebService.V3.Client/blob/master/Morpher.WebService.V3.Client.Samples/Program.cs).

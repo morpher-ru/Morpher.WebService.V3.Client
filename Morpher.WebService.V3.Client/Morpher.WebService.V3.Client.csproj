@@ -12,7 +12,7 @@
     <VersionSuffix>$(VersionSuffix)</VersionSuffix>
     <RepositoryUrl>https://github.com/morpher-ru/Morpher.WebService.V3.Client</RepositoryUrl>
     <PackageProjectUrl>https://morpher.ru/ws3</PackageProjectUrl>
-    <PackageReleaseNotes>Polish declension: MorpherClient.Polish.Parse.</PackageReleaseNotes>
+    <PackageReleaseNotes>Polish number spelling: MorpherClient.Polish.Spell.</PackageReleaseNotes>
 
     <!-- These are set in appveyor.yml -->
     <PackageVersion>1.0.0</PackageVersion>
