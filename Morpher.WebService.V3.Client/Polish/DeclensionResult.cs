@@ -11,6 +11,10 @@
         [JsonConverter(typeof(StringEnumConverter))]
         public Gender? Gender { get; set; }
 
+        [DataMember(Name = "liczba")]
+        [JsonConverter(typeof(StringEnumConverter))]
+        public Number? Number { get; set; }
+
         [DataMember(Name = "mnoga")]
         public DeclensionForms Plural { get; set; }
 

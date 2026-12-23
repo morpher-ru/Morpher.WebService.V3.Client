@@ -21,6 +21,7 @@
     ""Ms"": ""locative"",
     ""W"": ""vocative"",
     ""rodzaj"": ""Żeński"",
+    ""liczba"": ""Pojedyncza"",
     ""mnoga"": {
         ""M"": ""plural nominative"",
         ""D"": ""plural genitive"",
@@ -93,6 +94,7 @@
             Assert.AreEqual("locative", result.Locative);
             Assert.AreEqual("vocative", result.Vocative);
             Assert.AreEqual(Gender.Feminine, result.Gender);
+            Assert.AreEqual(Number.Singular, result.Number);
             Assert.AreEqual("given name", result.GivenName);
             Assert.AreEqual("surname", result.Surname);
 
@@ -109,7 +111,7 @@
         [Test]
         public void Parse_NoPlural()
         {
-            DeclensionResult result = Parse(@"{ ""D"": ""genitive"", ""rodzaj"": ""Mnoga"" }");
+            DeclensionResult result = Parse(@"{ ""D"": ""genitive"", ""liczba"": ""Mnoga"" }");
 
             Assert.AreEqual("genitive", result.Genitive);
             Assert.IsNull(result.Plural);
@@ -121,19 +123,30 @@
             DeclensionResult result = Parse(MinimalResponse);
 
             Assert.IsNull(result.Gender);
+            Assert.IsNull(result.Number);
             Assert.IsNull(result.GivenName);
             Assert.IsNull(result.Surname);
         }
 
-        [TestCase("Męski", Gender.Masculine)]
+        [TestCase("Męskoosobowy", Gender.MasculinePersonal)]
+        [TestCase("Męskozwierzęcy", Gender.MasculineAnimate)]
+        [TestCase("Męskorzeczowy", Gender.MasculineInanimate)]
         [TestCase("Żeński", Gender.Feminine)]
         [TestCase("Nijaki", Gender.Neuter)]
-        [TestCase("Mnoga", Gender.Plural)]
         public void Parse_Gender(string value, Gender expected)
         {
             DeclensionResult result = Parse(@"{ ""rodzaj"": """ + value + @""" }");
 
             Assert.AreEqual(expected, result.Gender);
+        }
+
+        [TestCase("Pojedyncza", Number.Singular)]
+        [TestCase("Mnoga", Number.Plural)]
+        public void Parse_Number(string value, Number expected)
+        {
+            DeclensionResult result = Parse(@"{ ""liczba"": """ + value + @""" }");
+
+            Assert.AreEqual(expected, result.Number);
         }
 
         [TestCase(DeclensionFlags.Masculine, "Masculine")]

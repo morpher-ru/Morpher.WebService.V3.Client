@@ -205,6 +205,7 @@ namespace Morpher.WebService.V3.Client.Samples
             WriteLine("      Местный падеж: {0}", result.Locative);
             WriteLine("    Звательный падеж: {0}", result.Vocative);
             WriteLine("Род: {0}", result.Gender?.ToString() ?? premium);
+            WriteLine("Число: {0}", result.Number?.ToString() ?? premium);
             // Множественное число есть не у всех фраз.
             if (result.Plural != null)
             {

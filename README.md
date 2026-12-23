@@ -12,7 +12,11 @@
 var morpherClient = new MorpherClient();
 var result = morpherClient.Polish.Parse("Maria Skłodowska");
 Console.WriteLine(result.Genitive);
+Console.WriteLine(result.Gender); // Feminine
+Console.WriteLine(result.Number); // Singular
 ```
+
+`Gender` и `Number` возвращаются только на платных тарифах.
 
 ## Числа прописью на польском языке
 

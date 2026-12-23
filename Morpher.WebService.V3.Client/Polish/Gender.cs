@@ -5,9 +5,10 @@
     [DataContract]
     public enum Gender
     {
-        [EnumMember(Value = "Męski")] Masculine,
+        [EnumMember(Value = "Męskoosobowy")] MasculinePersonal,
+        [EnumMember(Value = "Męskozwierzęcy")] MasculineAnimate,
+        [EnumMember(Value = "Męskorzeczowy")] MasculineInanimate,
         [EnumMember(Value = "Żeński")] Feminine,
-        [EnumMember(Value = "Nijaki")] Neuter,
-        [EnumMember(Value = "Mnoga")] Plural
+        [EnumMember(Value = "Nijaki")] Neuter
     }
 }
