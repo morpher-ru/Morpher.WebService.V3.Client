@@ -85,6 +85,36 @@ namespace Morpher.WebService.V3.Client.UnitTests
             Assert.AreEqual(Gender.Masculine, declensionResult.Gender);
         }
 
+        [TestCase(null, null)]
+        [TestCase(DeclensionFlags.Feminine, "Feminine")]
+        [TestCase(DeclensionFlags.Masculine, "Masculine")]
+        [TestCase(DeclensionFlags.Feminine | DeclensionFlags.Masculine, "Feminine,Masculine")]
+        public void Parse_Request(DeclensionFlags? flags, string expected)
+        {
+            var query = new NameValueCollection();
+            var webClient = new Mock<IWebClient>();
+            webClient.Setup(client => client.QueryString).Returns(query);
+            webClient.Setup(client => client.DownloadString(It.IsAny<string>())).Returns(DeclensionResultText);
+            var morpherClient = new MorpherClient(null, "http://example.test", webClient.Object);
+
+            morpherClient.Ukrainian.Parse("тест", flags);
+
+            webClient.Verify(client => client.DownloadString("http://example.test/ukrainian/declension"), Times.Once());
+            Assert.AreEqual(expected, query["flags"] == null ? null : Uri.UnescapeDataString(query["flags"]));
+            Assert.AreEqual("тест", Uri.UnescapeDataString(query["s"]));
+        }
+
+        [Test]
+        public void Parse_InvalidFlags_Exception()
+        {
+            MorpherClient client = MockClientHelpers.ExceptionClient(
+                @"{ ""code"": 12, ""message"": ""Invalid flags"" }", (HttpStatusCode)494);
+
+            var exception = Assert.Throws<InvalidFlagsException>(
+                () => client.Ukrainian.Parse("тест", DeclensionFlags.Feminine));
+            Assert.AreEqual("flags", exception.ParameterName);
+        }
+
         [Test]
         public void Spell_Success()
         {

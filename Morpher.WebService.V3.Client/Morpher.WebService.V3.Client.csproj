@@ -12,7 +12,7 @@
     <VersionSuffix>$(VersionSuffix)</VersionSuffix>
     <RepositoryUrl>https://github.com/morpher-ru/Morpher.WebService.V3.Client</RepositoryUrl>
     <PackageProjectUrl>https://morpher.ru/ws3</PackageProjectUrl>
-    <PackageReleaseNotes>Polish number spelling: MorpherClient.Polish.Spell. Breaking change: Polish declension returns Gender (five genders) and Number separately.</PackageReleaseNotes>
+    <PackageReleaseNotes>Ukrainian declension accepts flags. Fixed Qazaq number, date and day-of-month spelling: the client called routes the service does not have and ignored useOne.</PackageReleaseNotes>
 
     <!-- These are set in appveyor.yml -->
     <PackageVersion>1.0.0</PackageVersion>

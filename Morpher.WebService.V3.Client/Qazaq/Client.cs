@@ -42,9 +42,9 @@ namespace Morpher.WebService.V3.Qazaq
             using (var client = _newClient())
             {
                 client.AddParam("n", n.ToString());
-                client.AddParam("use-one", useOne.ToString());
+                client.AddParam("useOne", useOne.ToString());
 
-                var stringResult = client.GetObject<string>("/qazaq/cardinal");
+                var stringResult = client.GetObject<string>("/qazaq/spell");
 
                 return stringResult;
             }
@@ -67,8 +67,8 @@ namespace Morpher.WebService.V3.Qazaq
             using (var client = _newClient())
             {
                 client.AddParam("date", date);
-                client.AddParam("use-one", useOne.ToString());
-                var stringResult = client.GetObject<string>("/qazaq/date");
+                client.AddParam("useOne", useOne.ToString());
+                var stringResult = client.GetObject<string>("/qazaq/spell-date");
 
                 return stringResult;
             }
@@ -81,7 +81,7 @@ namespace Morpher.WebService.V3.Qazaq
                 client.AddParam("day", day.ToString());
                 client.AddParam("month", month.ToString());
 
-                var stringResult = client.GetObject<string>("/qazaq/day-of-month");
+                var stringResult = client.GetObject<string>("/qazaq/spell-day-month");
 
                 return stringResult;
             }

@@ -1,6 +1,8 @@
 ﻿namespace Morpher.WebService.V3.Client.UnitTests
 {    
+    using System;
     using System.Collections.Specialized;
+    using System.Linq;
     using System.Net;
     using Moq;
     using NUnit.Framework;
@@ -390,6 +392,53 @@
             Assert.AreEqual("балаларынан", declensionResult.Plural.ThirdPersonPlural.Ablative);
             Assert.AreEqual("балаларында", declensionResult.Plural.ThirdPersonPlural.Locative);
             Assert.AreEqual("балаларымен", declensionResult.Plural.ThirdPersonPlural.Instrumental);
+        }
+
+        static void AssertRequest(
+            Func<V3.Qazaq.Client, string> call,
+            string expectedUrl,
+            params string[] expectedParams)
+        {
+            var query = new NameValueCollection();
+            var webClient = new Mock<IWebClient>();
+            webClient.Setup(client => client.QueryString).Returns(query);
+            webClient.Setup(client => client.DownloadString(It.IsAny<string>())).Returns(@"""бір""");
+            var morpherClient = new MorpherClient(null, "http://example.test", webClient.Object);
+
+            Assert.AreEqual("бір", call(morpherClient.Qazaq));
+
+            webClient.Verify(client => client.DownloadString(expectedUrl), Times.Once());
+            CollectionAssert.AreEquivalent(
+                expectedParams.Concat(new[] { "format=json" }),
+                query.AllKeys.Select(key => key + "=" + Uri.UnescapeDataString(query[key])));
+        }
+
+        [Test]
+        public void GetCardinal_Request()
+        {
+            AssertRequest(qazaq => qazaq.GetCardinal(1001, false),
+                "http://example.test/qazaq/spell", "n=1001", "useOne=False");
+        }
+
+        [Test]
+        public void GetOrdinal_Request()
+        {
+            AssertRequest(qazaq => qazaq.GetOrdinal("бір"),
+                "http://example.test/qazaq/ordinal", "cardinal=бір");
+        }
+
+        [Test]
+        public void GetDate_Request()
+        {
+            AssertRequest(qazaq => qazaq.GetDate("2019-06-29", true),
+                "http://example.test/qazaq/spell-date", "date=2019-06-29", "useOne=True");
+        }
+
+        [Test]
+        public void GetDayOfMonth_Request()
+        {
+            AssertRequest(qazaq => qazaq.GetDayOfMonth(29, 6),
+                "http://example.test/qazaq/spell-day-month", "day=29", "month=6");
         }
 
         public const string ArgumentNotQazaqError = @"

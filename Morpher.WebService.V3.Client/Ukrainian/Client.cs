@@ -20,6 +20,11 @@ namespace Morpher.WebService.V3.Ukrainian
 
         public DeclensionResult Parse(string lemma)
         {
+            return Parse(lemma, null);
+        }
+
+        public DeclensionResult Parse(string lemma, DeclensionFlags? flags)
+        {
             if (string.IsNullOrWhiteSpace(lemma))
             {
                 throw new ArgumentEmptyException(nameof(lemma));
@@ -27,6 +32,11 @@ namespace Morpher.WebService.V3.Ukrainian
             
             using (var client = _newClient())
             {
+                if (flags != null)
+                {
+                    client.AddParam("flags", flags.ToString().Replace(" ", string.Empty));
+                }
+
                 client.AddParam("s", lemma);
 
                 try
@@ -39,9 +49,7 @@ namespace Morpher.WebService.V3.Ukrainian
                 }
                 catch (UnknownResponseException e) when (e.Status == 494)
                 {
-                    // Флаги пока не поддерживаются.
-                    // TODO throw new InvalidFlagsException(nameof(flags));
-                    throw; 
+                    throw new InvalidFlagsException(nameof(flags));
                 }
                 catch (UnknownResponseException e) when (e.Status == 496)
                 {
